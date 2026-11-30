@@ -1,7 +1,7 @@
 ---
 title: "`r read.dcf('DESCRIPTION', fields = 'Package')[1]`"
 author: "`r rworkflows::use_badges(sep = ' ')`"
-date: "<b>README updated: <i>`r format( Sys.Date(), '%b-%d-%Y')`</i></b>"
+date: "<br><b>README updated: <i>`r format( Sys.Date(), '%b-%d-%Y')`</i></b>"
 output:
   github_document
 ---

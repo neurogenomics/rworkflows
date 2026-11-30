@@ -16,9 +16,9 @@ status](https://github.com/neurogenomics/rworkflows/workflows/rworkflows_static/
 [![](https://codecov.io/gh/neurogenomics/rworkflows/branch/master/graph/badge.svg)](https://app.codecov.io/gh/neurogenomics/rworkflows)
 <br>
 <a href='https://app.codecov.io/gh/neurogenomics/rworkflows/tree/master' target='_blank'><img src='https://codecov.io/gh/neurogenomics/rworkflows/branch/master/graphs/icicle.svg' title='Codecov icicle graph' width='200' height='50' style='vertical-align: top;'></a>
-<b>Authors: <i>Brian Schilder, Alan Murphy, Hiranyamaya (Hiru) Dash,
+<br><b>Authors: <i>Brian Schilder, Alan Murphy, Hiranyamaya (Hiru) Dash,
 Nathan Skene</i></b>
-<b>README updated: <i>Nov-30-2026</i></b>
+<br><b>README updated: <i>Nov-30-2026</i></b>
 
 [![CRAN
 checks](https://badges.cranchecks.info/worst/rworkflows.svg)](https://cran.r-project.org/web/checks/check_results_rworkflows.html)
@@ -320,7 +320,7 @@ utils::sessionInfo()
     ## [19] fastmap_1.2.0       yaml_2.3.12         lifecycle_1.0.5    
     ## [22] BiocManager_1.30.27 rvcheck_0.2.1       compiler_4.7.0     
     ## [25] fs_2.1.0            RColorBrewer_1.1-3  here_1.0.2         
-    ## [28] rworkflows_1.0.13   farver_2.1.2        digest_0.6.39      
+    ## [28] rworkflows_1.0.14   farver_2.1.2        digest_0.6.39      
     ## [31] R6_2.6.1            magrittr_2.0.5      tools_4.7.0        
     ## [34] gtable_0.3.6        badger_0.2.5        desc_1.4.3         
     ## [37] yulab.utils_0.2.7   ggplot2_4.0.4

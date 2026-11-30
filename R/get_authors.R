@@ -24,7 +24,7 @@ get_authors <- function(ref=NULL,
      ## <b> rather than <h4>: pandoc's gfm writer isolates block-level raw
      ## tags in metadata with backslash hard breaks, which GitHub renders
      ## as literal "\" characters (see README)
-     return(paste0("<b>Authors: <i>",authors,"</i></b>"))
+     return(paste0("<br><b>Authors: <i>",authors,"</i></b>"))
    } else {
      return(authors)
    }
