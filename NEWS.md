@@ -1,3 +1,27 @@
+# rworkflows 1.0.14
+
+## Bug Fixes
+
+* `remotes::install_github("r-lib/remotes")` in the "Query dependencies" step
+  reinstalled remotes over the loaded copy in the same R session — undefined
+  behaviour that started failing with "lazy-load database ... remotes.rdb is
+  corrupt" on the post-Bioconductor-3.24 devel container (R-devel). The
+  reinstall dated from 2023 (#59), when CRAN's remotes lacked a sysreqs fix
+  that has shipped since remotes 2.5.0, so it is simply removed from
+  `action.yml` and `rworkflows_static.yml`. The README templates now also pass
+  `sep = ' '` to `use_badges()` so the knitted YAML `author:` field stays on
+  one line; pandoc >= 3.14 rejects the previous multi-line form ("invalid
+  indentation of a line in a double-quoted scalar"). Repositories with a
+  README generated from the old template need the same `sep = ' '` change
+  (#160). Thanks to @0xMuluh!
+
+* Stray literal `\` characters no longer appear in rendered READMEs. They came
+  from two sources: pandoc's gfm writer isolates block-level raw HTML (the
+  `<h4>` around authors/date, now inline `<b>`) in YAML metadata with
+  backslash hard breaks, and trailing double-spaces at the end of a paragraph
+  or list item serialize as a backslash that GitHub renders literally (now
+  removed from `README.Rmd` and `inst/templates/README.Rmd`).
+
 # rworkflows 1.0.13
 
 ## Bug Fixes

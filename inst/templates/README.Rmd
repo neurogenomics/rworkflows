@@ -1,7 +1,7 @@
 ---
-title: "`r read.dcf('DESCRIPTION', fields = 'Package')[1]`"  
-author: "`r rworkflows::use_badges(sep = ' ')`" 
-date: "<h4>README updated: <i>`r format( Sys.Date(), '%b-%d-%Y')`</i></h4>"
+title: "`r read.dcf('DESCRIPTION', fields = 'Package')[1]`"
+author: "`r rworkflows::use_badges(sep = ' ')`"
+date: "<b>README updated: <i>`r format( Sys.Date(), '%b-%d-%Y')`</i></b>"
 output:
   github_document
 ---
@@ -15,17 +15,17 @@ description <- read.dcf("DESCRIPTION", fields = "Description")[1]
 URL <- read.dcf('DESCRIPTION', fields = 'URL')[1]
 owner <- tolower(strsplit(URL,"/")[[1]][4])
 ```
- 
+
 ## ``r pkg``: `r title`
 
 ### `r description`
- 
-If you use ``r pkg``, please cite: 
+
+If you use ``r pkg``, please cite:
 
 <!-- Modify this by editing the file: inst/CITATION  -->
 > `r utils::citation(pkg)$textVersion`
 
-## Installation 
+## Installation
 
 ```R
 if(!require("remotes")) install.packages("remotes")
@@ -33,9 +33,9 @@ if(!require("remotes")) install.packages("remotes")
 remotes::install_github("`r URL`")
 library(`r pkg`)
 ```
-## Documentation 
+## Documentation
 
-### [Website](https://`r owner`.github.io/`r pkg`) 
-### [Get started](https://`r owner`.github.io/`r pkg`/articles/`r pkg`) 
+### [Website](https://`r owner`.github.io/`r pkg`)
+### [Get started](https://`r owner`.github.io/`r pkg`/articles/`r pkg`)
 
 <br>
