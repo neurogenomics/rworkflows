@@ -15,14 +15,10 @@ status](https://github.com/neurogenomics/rworkflows/workflows/rworkflows/badge.s
 status](https://github.com/neurogenomics/rworkflows/workflows/rworkflows_static/badge.svg)](https://github.com/neurogenomics/rworkflows/actions)
 [![](https://codecov.io/gh/neurogenomics/rworkflows/branch/master/graph/badge.svg)](https://app.codecov.io/gh/neurogenomics/rworkflows)
 <br>
-<a href='https://app.codecov.io/gh/neurogenomics/rworkflows/tree/master' target='_blank'><img src='https://codecov.io/gh/neurogenomics/rworkflows/branch/master/graphs/icicle.svg' title='Codecov icicle graph' width='200' height='50' style='vertical-align: top;'></a>\
-<h4>\
-Authors: <i>Brian Schilder, Alan Murphy, Hiranyamaya (Hiru) Dash, Nathan
-Skene</i>\
-</h4>
-<h4>\
-README updated: <i>Oct-27-2026</i>\
-</h4>
+<a href='https://app.codecov.io/gh/neurogenomics/rworkflows/tree/master' target='_blank'><img src='https://codecov.io/gh/neurogenomics/rworkflows/branch/master/graphs/icicle.svg' title='Codecov icicle graph' width='200' height='50' style='vertical-align: top;'></a>
+<br><b>Authors: <i>Brian Schilder, Alan Murphy, Hiranyamaya (Hiru) Dash,
+Nathan Skene</i></b>
+<br><b>README updated: <i>Nov-30-2026</i></b>
 
 [![CRAN
 checks](https://badges.cranchecks.info/worst/rworkflows.svg)](https://cran.r-project.org/web/checks/check_results_rworkflows.html)
@@ -81,12 +77,12 @@ options to enable/disable/modify each step):
 5.  🛠 Installs R dependencies.
 6.  ✅ Builds and checks your R package (with
     [**CRAN**](https://cran.r-project.org/) and/or
-    [**Bioconductor**](https://bioconductor.org/) checks).\
-7.  📋 Runs [unit tests](https://testthat.r-lib.org/).\
+    [**Bioconductor**](https://bioconductor.org/) checks).
+7.  📋 Runs [unit tests](https://testthat.r-lib.org/).
 8.  📋 Runs [code coverage tests](https://covr.r-lib.org/) and uploads
-    the results to [**Codecov**](https://about.codecov.io/).\
+    the results to [**Codecov**](https://about.codecov.io/).
 9.  🚀 (Re)builds and launches a documentation website for your R
-    package.\
+    package.
 10. 🐳 Pushes a [**Docker**](https://www.docker.com/) container (with
     [**Rstudio**](https://posit.co/) and all dependencies pre-installed)
     to your choice of container registry (e.g. [**GitHub Container
@@ -94,7 +90,7 @@ options to enable/disable/modify each step):
     [**DockerHub**](https://hub.docker.com/)).
 11. 🔭 Generates [workflow
     telemetry](https://github.com/chainguard-actions/catchpoint-workflow-telemetry-action)
-    report.\
+    report.
 12. 🎖 Updates relevant badges added to your README with
     `rworkflows::use_badges()`.
 
@@ -187,9 +183,9 @@ Secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets):
   Actions. You can generate your very own Personal Authentication Token
   with `usethis::create_github_token()`. See the [GitHub
   docs](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token)
-  for details.\
+  for details.
 - `DOCKER_TOKEN` \[Optional\]: Allows GitHub Actions to push to a
-  [DockerHub](https://hub.docker.com) account.\
+  [DockerHub](https://hub.docker.com) account.
 - `CODECOV_TOKEN` \[Optional\]: Codecov repository token to upload
   coverage reports. Providing this token helps prevent report upload
   failures by bypassing Codecov’s GitHub API rate limits. See the
@@ -214,8 +210,8 @@ package, developed by @lcolladotor.
 
 - Uses dynamic variables to specify R/Bioconductor versions
   (e.g. `r: "latest"`) and the name of your R package, as opposed to
-  static names that are likely to become outdated (e.g. `r: "4.0.1"`).\
-- Additional error handling and dependencies checks.\
+  static names that are likely to become outdated (e.g. `r: "4.0.1"`).
+- Additional error handling and dependencies checks.
 - Re-renders `README.Rmd` before rebuilding the documentation website.
 
 ### [`usethis`](https://github.com/r-lib/usethis)
@@ -292,38 +288,41 @@ GitHub Action to setup Miniconda and conda environments.
 utils::sessionInfo()
 ```
 
-    ## R version 4.6.1 (2026-06-24)
-    ## Platform: aarch64-apple-darwin23
-    ## Running under: macOS Golden Gate 27.0
+    ## R Under development (unstable) (2026-11-26 r90996)
+    ## Platform: x86_64-pc-linux-gnu
+    ## Running under: Ubuntu 26.04.1 LTS
     ## 
     ## Matrix products: default
-    ## BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
-    ## LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+    ## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+    ## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
     ## 
     ## locale:
-    ## [1] en_GB.UTF-8/en_GB.UTF-8/en_GB.UTF-8/C/en_GB.UTF-8/en_GB.UTF-8
+    ##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+    ##  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
+    ##  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+    ##  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+    ##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+    ## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
     ## 
-    ## time zone: Europe/London
-    ## tzcode source: internal
+    ## time zone: Etc/UTC
+    ## tzcode source: system (glibc)
     ## 
     ## attached base packages:
     ## [1] stats     graphics  grDevices utils     datasets  methods   base     
     ## 
     ## loaded via a namespace (and not attached):
-    ##  [1] gtable_0.3.6        jsonlite_2.0.0      renv_1.3.1         
-    ##  [4] dplyr_1.2.1         compiler_4.6.1      BiocManager_1.30.27
-    ##  [7] tidyselect_1.2.1    rvcheck_0.2.1       scales_1.4.0       
-    ## [10] yaml_2.3.12         fastmap_1.2.0       here_1.0.2         
-    ## [13] ggplot2_4.0.3       R6_2.6.1            generics_0.1.4     
-    ## [16] knitr_1.52          yulab.utils_0.2.5   tibble_3.3.1       
-    ## [19] desc_1.4.3          dlstats_0.1.8       rprojroot_2.1.1    
-    ## [22] pillar_1.11.1       RColorBrewer_1.1-3  rlang_1.3.0        
-    ## [25] badger_0.2.5        xfun_0.61           fs_2.1.0           
-    ## [28] S7_0.2.2            otel_0.2.0          cli_3.6.6          
-    ## [31] magrittr_2.0.5      rworkflows_1.0.13   digest_0.6.39      
-    ## [34] grid_4.6.1          rappdirs_0.3.4      lifecycle_1.0.5    
-    ## [37] vctrs_0.7.3         data.table_1.18.6.1 evaluate_1.0.5     
-    ## [40] glue_1.8.1          farver_2.1.2        rmarkdown_2.32     
-    ## [43] tools_4.6.1         pkgconfig_2.0.3     htmltools_0.5.9
+    ##  [1] vctrs_0.7.3         cli_3.6.6           knitr_1.52         
+    ##  [4] rlang_1.3.0         xfun_0.62           otel_0.3.0         
+    ##  [7] renv_1.3.1          S7_1.0.0            data.table_1.18.6.1
+    ## [10] jsonlite_2.0.0      glue_1.8.1          rprojroot_2.1.1    
+    ## [13] htmltools_0.5.9     scales_1.4.0        rmarkdown_2.32     
+    ## [16] dlstats_0.1.8       grid_4.7.0          evaluate_1.0.5     
+    ## [19] fastmap_1.2.0       yaml_2.3.12         lifecycle_1.0.5    
+    ## [22] BiocManager_1.30.27 rvcheck_0.2.1       compiler_4.7.0     
+    ## [25] fs_2.1.0            RColorBrewer_1.1-3  here_1.0.2         
+    ## [28] rworkflows_1.0.14   farver_2.1.2        digest_0.6.39      
+    ## [31] R6_2.6.1            magrittr_2.0.5      tools_4.7.0        
+    ## [34] gtable_0.3.6        badger_0.2.5        desc_1.4.3         
+    ## [37] yulab.utils_0.2.7   ggplot2_4.0.4
 
 </details>

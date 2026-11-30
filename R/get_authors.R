@@ -21,7 +21,10 @@ get_authors <- function(ref=NULL,
    authors <- paste(auths[names(auths)=='given'],
                     auths[names(auths)=='family'], collapse = ', ')
    if(isTRUE(add_html)){
-     return(paste0("<h4>Authors: <i>",authors,"</i></h4>"))
+     ## <b> rather than <h4>: pandoc's gfm writer isolates block-level raw
+     ## tags in metadata with backslash hard breaks, which GitHub renders
+     ## as literal "\" characters (see README)
+     return(paste0("<br><b>Authors: <i>",authors,"</i></b>"))
    } else {
      return(authors)
    }
