@@ -47,7 +47,8 @@
 #' workflow.
 #' @param run_covr Run code coverage tests and publish results to codecov.
 #' @param run_pkgdown Knit the \emph{README.Rmd} (if available), 
-#' build documentation website, and deploy to \emph{gh-pages} branch.
+#' build the documentation site and deploy it to the \emph{gh-pages} branch.
+#' Pull requests only build the site.
 #' @param has_runit Run R Unit tests.
 #' @param has_latex Install a suite of LaTeX dependencies used for 
 #' rendering Sweave (.rnw) and other documentation files.
@@ -78,7 +79,8 @@
 #' bypassing Codecov's GitHub API rate limits. Read
 #' \href{https://docs.codecov.com/docs/adding-the-codecov-token}{
 #' here for more details}.
-#' @param run_docker Whether to build and push a Docker container to DockerHub.
+#' @param run_docker Build a Docker image and push it to the registry.
+#' Pull requests only build the image.
 #' @param docker_registry Docker container registry to push to. 
 #' Options include:
 #' \describe{

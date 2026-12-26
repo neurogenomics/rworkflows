@@ -28,7 +28,7 @@ inputs:
   run_pkgdown:
     description: >
       Knit the README.Rmd (if available), build documentation website,
-      and deploy to gh-pages branch.
+      and deploy to the gh-pages branch. Pull requests only build the site.
     default: true
   has_testthat:
     description: >
@@ -74,7 +74,7 @@ inputs:
     default: '2.19'
   run_docker: 
     description: >
-      Whether to build and push a Docker container to DockerHub.
+      Build a Docker image and push it to the registry. Pull requests only build the image.
     default: false
   docker_registry: 
     description: >
@@ -651,7 +651,7 @@ runs:
       shell: Rscript {0}
         
     - name: 📦🚀 Deploy pkgdown site to GitHub pages 
-      if: inputs.run_pkgdown == 'true' && runner.os == 'Linux'
+      if: inputs.run_pkgdown == 'true' && runner.os == 'Linux' && !startsWith(github.event_name, 'pull_request')
       uses: JamesIves/github-pages-deploy-action@releases/v4
       with:
         clean: false
@@ -688,7 +688,7 @@ runs:
           
     - name: 🐳🔒 Login to Docker Registry
       if: |
-        (!contains(github.event.head_commit.message, '[nodocker]')) && inputs.run_docker == 'true' && runner.os == 'Linux'
+        (!contains(github.event.head_commit.message, '[nodocker]')) && inputs.run_docker == 'true' && runner.os == 'Linux' && !startsWith(github.event_name, 'pull_request')
       uses: docker/login-action@v3
       with:
         registry: ${{ inputs.docker_registry }}
@@ -707,7 +707,7 @@ runs:
       with:
         context: "."
         file: ./Dockerfile
-        push: true
+        push: ${{ !startsWith(github.event_name, 'pull_request') }}
         tags: |
           ${{ inputs.docker_registry }}/${{ env.dockerOrg }}/${{ env.packageName }}:${{ env.packageVersion }},
           ${{ inputs.docker_registry }}/${{ env.dockerOrg }}/${{ env.packageName }}:latest

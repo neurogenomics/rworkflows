@@ -178,9 +178,11 @@ For details see
 \href{https://github.com/r-lib/actions/tree/v2-branch/setup-pandoc}{here}.}
 
 \item{run_pkgdown}{Knit the \emph{README.Rmd} (if available), 
-build documentation website, and deploy to \emph{gh-pages} branch.}
+build the documentation site and deploy it to the \emph{gh-pages} branch.
+Pull requests only build the site.}
 
-\item{run_docker}{Whether to build and push a Docker container to DockerHub.}
+\item{run_docker}{Build a Docker image and push it to the registry.
+Pull requests only build the image.}
 
 \item{docker_registry}{Docker container registry to push to. 
 Options include:
