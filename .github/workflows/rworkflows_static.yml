@@ -489,7 +489,7 @@ jobs:
         pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
       shell: Rscript {0}
     - name: "\U0001F4E6\U0001F680 Deploy pkgdown site to GitHub pages"
-      if: env.run_pkgdown == 'true' && runner.os == 'Linux'
+      if: env.run_pkgdown == 'true' && runner.os == 'Linux' && !startsWith(github.event_name, 'pull_request')
       uses: JamesIves/github-pages-deploy-action@releases/v4
       with:
         clean: ${{ false }}
@@ -522,7 +522,7 @@ jobs:
       shell: bash {0}
     - name: "\U0001F433\U0001F512 Login to Docker Registry"
       if: |
-        (!contains(github.event.head_commit.message, '[nodocker]')) && env.run_docker == 'true' && runner.os == 'Linux'
+        (!contains(github.event.head_commit.message, '[nodocker]')) && env.run_docker == 'true' && runner.os == 'Linux' && !startsWith(github.event_name, 'pull_request')
       uses: docker/login-action@v3
       with:
         registry: ${{ env.docker_registry }}
@@ -539,7 +539,7 @@ jobs:
       with:
         context: '.'
         file: ./Dockerfile
-        push: ${{ true }}
+        push: ${{ !startsWith(github.event_name, 'pull_request') }}
         tags: |
           ${{ env.docker_registry }}/${{ env.dockerOrg }}/${{ env.packageName }}:${{ env.packageVersion }},
           ${{ env.docker_registry }}/${{ env.dockerOrg }}/${{ env.packageName }}:latest
