@@ -23,7 +23,8 @@
 #'  \href{https://github.com/neurogenomics/rworkflows/branches}{
 #'  GitHub repository} (e.g. "\@master"), 
 #'  or a \href{https://github.com/neurogenomics/rworkflows/tags}{Release Tag} 
-#'  (e.g. "\@v1").
+#'  (e.g. "\@v1" once v1.0.14+ is tagged). Pinning to a release tag or commit
+#'  SHA is strongly recommended over floating "\@master".
 #' @param on GitHub trigger conditions.
 #' @param branches GitHub trigger branches.
 #' @param runners Runner configurations for multiple Operating Systems (OS), 
@@ -112,8 +113,17 @@
 #' dependency installations, downloads, and code checks. (default = \code{2000})
 #' @param force_install Whether to force install packages. If \code{true}, all 
 #' packages will be reinstalled, bypassing the cache.
-#' @param run_telemetry Whether to run the workflow telemetry action:
-#' https://github.com/chainguard-actions/catchpoint-workflow-telemetry-action
+#' @param run_telemetry DEPRECATED (no-op in \code{>=1.0.14}): third-party
+#'  telemetry was removed to prevent upstream 404 outages (#157, #159).
+#'  Retained only for backward compatibility.
+#' @param dep_solver Dependency solver backend for \code{action.yml}:
+#'  \code{"remotes"} (default for v1 backward compatibility) or \code{"pak"}
+#'  (opt-in via \code{r-lib/actions/setup-r-dependencies}).
+#' @param pak_dependencies R expression string specifying dependencies passed
+#'  to \code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}
+#'  (e.g. \code{'"all"'} or \code{'TRUE'}).
+#' @param pak_extra_packages Optional newline-separated extra packages passed to
+#'  \code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}.
 #' @param free_diskspace Whether to free up additional disk space by deleting 
 #' non-essential software.
 #' @param miniforge_variant If provided, this variant of Miniforge will be
@@ -184,7 +194,10 @@ use_workflow <- function(## action-level args
                           ncpus=2,
                           timeout=2000,
                           force_install=FALSE,
-                          run_telemetry=TRUE,
+                          run_telemetry=FALSE,
+                          dep_solver="remotes",
+                          pak_dependencies='"all"',
+                          pak_extra_packages="",
                           free_diskspace=FALSE,
                           ### Checks
                          run_bioccheck=FALSE,
@@ -224,6 +237,7 @@ use_workflow <- function(## action-level args
                          verbose=TRUE){
   
   # devoptera::args2vars(use_workflow);  docker_org <- eval(docker_org)   
+  dep_solver <- match.arg(dep_solver, choices = c("remotes", "pak"))
 
   #### Extract branch name from template arg ####
   if(grepl(":",template)){
@@ -301,6 +315,9 @@ use_workflow <- function(## action-level args
                     timeout=timeout,
                     force_install=force_install,
                     run_telemetry=run_telemetry,
+                    dep_solver=dep_solver,
+                    pak_dependencies=pak_dependencies,
+                    pak_extra_packages=pak_extra_packages,
                     free_diskspace=free_diskspace)
    #### Preview ####
   if(isTRUE(preview)){

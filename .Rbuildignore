@@ -37,3 +37,4 @@ rworkflows-merged
 ^vignettes/*\.tex$
 ^\.devcontainer$
 ^cran-comments\.md$
+^RELEASING\.md$

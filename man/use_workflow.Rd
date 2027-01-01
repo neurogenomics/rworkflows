@@ -24,7 +24,10 @@ use_workflow(
   ncpus = 2,
   timeout = 2000,
   force_install = FALSE,
-  run_telemetry = TRUE,
+  run_telemetry = FALSE,
+  dep_solver = "remotes",
+  pak_dependencies = "\"all\"",
+  pak_extra_packages = "",
   free_diskspace = FALSE,
   run_bioccheck = FALSE,
   run_rcmdcheck = TRUE,
@@ -81,7 +84,8 @@ Can be a branch name on the
  \href{https://github.com/neurogenomics/rworkflows/branches}{
  GitHub repository} (e.g. "\@master"), 
  or a \href{https://github.com/neurogenomics/rworkflows/tags}{Release Tag} 
- (e.g. "\@v1").}
+ (e.g. "\@v1" once v1.0.14+ is tagged). Pinning to a release tag or commit
+ SHA is strongly recommended over floating "\@master".}
 
 \item{on}{GitHub trigger conditions.}
 
@@ -121,8 +125,20 @@ dependency installations, downloads, and code checks. (default = \code{2000})}
 \item{force_install}{Whether to force install packages. If \code{true}, all 
 packages will be reinstalled, bypassing the cache.}
 
-\item{run_telemetry}{Whether to run the workflow telemetry action:
-https://github.com/chainguard-actions/catchpoint-workflow-telemetry-action}
+\item{run_telemetry}{DEPRECATED (no-op in \code{>=1.0.14}): third-party
+telemetry was removed to prevent upstream 404 outages (#157, #159).
+Retained only for backward compatibility.}
+
+\item{dep_solver}{Dependency solver backend for \code{action.yml}:
+\code{"remotes"} (default for v1 backward compatibility) or \code{"pak"}
+(opt-in via \code{r-lib/actions/setup-r-dependencies}).}
+
+\item{pak_dependencies}{R expression string specifying dependencies passed
+to \code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}
+(e.g. \code{'"all"'} or \code{'TRUE'}).}
+
+\item{pak_extra_packages}{Optional newline-separated extra packages passed to
+\code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}.}
 
 \item{free_diskspace}{Whether to free up additional disk space by deleting 
 non-essential software.}

@@ -29,6 +29,9 @@
 #' @param versions_explicit Specify R/Bioc versions explicitly
 #'  (e.g. \code{r: 4.2.0, bioc: 3.16}) 
 #'  as opposed to flexibly (e.g. \code{r: "latest", bioc: "release"}).
+#' @param linux_only Logical convenience flag. When \code{TRUE}, restricts the
+#'  runner matrix to the Linux entry only (useful for private repositories to
+#'  avoid 10x macOS billing multipliers on routine PR checks).
 #' @param verbose Print messages. 
 #' @inheritParams construct_cont
 #' @returns Named list of configurations for each runner OS.
@@ -64,12 +67,27 @@ construct_runners <- function(os=c("ubuntu-latest",
                                 # "cran/__linux__/latest/release"),
                                 NULL,
                                 NULL,
-                                NULL), 
+                                NULL),
+                              linux_only = FALSE,
                               verbose = TRUE
                               ){ 
   # devoptera::args2vars(construct_runners, reassign = TRUE)
   
   #### Check args ####
+  if (isTRUE(linux_only)) {
+    linux_idx <- which(grepl("ubuntu|linux", os, ignore.case = TRUE))[1]
+    if (is.na(linux_idx)) {
+      stopper("No Linux OS entry found in `os` when `linux_only = TRUE`.")
+    }
+    os <- os[linux_idx]
+    if (is.null(names(bioc)) && length(bioc) >= linux_idx) bioc <- bioc[linux_idx]
+    if (is.null(names(r)) && length(r) >= linux_idx) r <- r[linux_idx]
+    if (is.null(names(python_version)) && length(python_version) >= linux_idx) {
+      python_version <- python_version[linux_idx]
+    }
+    if (is.null(names(cont)) && length(cont) >= linux_idx) cont <- cont[linux_idx]
+    if (is.null(names(rspm)) && length(rspm) >= linux_idx) rspm <- rspm[linux_idx]
+  }
   args <- construct_runners_check_args(os = os, 
                                        bioc = bioc, 
                                        r = r, 

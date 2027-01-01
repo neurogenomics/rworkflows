@@ -45,8 +45,42 @@ testthat::expect_equal(yml$on,yml3$on)
    #### Test that new env vars are properly set for rworkflows_static ####
    testthat::expect_equal(yml3$env$timeout, 2000)
    testthat::expect_equal(yml3$env$force_install, "${{ false }}")
-   testthat::expect_equal(yml3$env$run_telemetry, "${{ true }}")
+   testthat::expect_equal(yml3$env$run_telemetry, "${{ false }}")
    testthat::expect_equal(yml3$env$free_diskspace, "${{ false }}")
+   testthat::expect_equal(yml3$env$dep_solver, "remotes")
+
+  #### Least-privilege permissions & concurrency across (pkgdown, docker) ####
+  p_check <- use_workflow(run_pkgdown = FALSE, run_docker = FALSE,
+                          force_new = TRUE, return_path = FALSE,
+                          save_dir = tempdir())
+  testthat::expect_equal(p_check$jobs$rworkflows$permissions,
+                         list(contents = "read"))
+  testthat::expect_false(is.null(p_check$concurrency))
+  testthat::expect_equal(p_check$jobs$rworkflows$steps[[1]]$with$run_telemetry,
+                         "${{ false }}")
+  testthat::expect_equal(p_check$jobs$rworkflows$steps[[1]]$with$dep_solver,
+                         "remotes")
+
+  p_site <- use_workflow(run_pkgdown = TRUE, run_docker = FALSE,
+                         force_new = TRUE, return_path = FALSE,
+                         save_dir = tempdir())
+  testthat::expect_equal(p_site$jobs$rworkflows$permissions,
+                         list(contents = "write"))
+
+  p_docker <- use_workflow(run_pkgdown = FALSE, run_docker = TRUE,
+                           dep_solver = "pak",
+                           force_new = TRUE, return_path = FALSE,
+                           save_dir = tempdir())
+  testthat::expect_equal(p_docker$jobs$rworkflows$permissions,
+                         list(contents = "read", packages = "write"))
+  testthat::expect_equal(p_docker$jobs$rworkflows$steps[[1]]$with$dep_solver,
+                         "pak")
+
+  p_both <- use_workflow(run_pkgdown = TRUE, run_docker = TRUE,
+                         force_new = TRUE, return_path = FALSE,
+                         save_dir = tempdir())
+  testthat::expect_equal(p_both$jobs$rworkflows$permissions,
+                         list(contents = "write", packages = "write"))
   
   #### Modify conda args ####
   environment_file <- construct_conda_yml(dependencies = c("python>=3.9","anndata"),

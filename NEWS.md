@@ -1,5 +1,42 @@
 # rworkflows 1.0.14
 
+## Security & v1 Stabilization (Milestone 2 / #159, #163)
+
+* **Removed third-party telemetry outright (#157, #159):** Deleted the
+  `chainguard-actions/catchpoint-workflow-telemetry-action` step from
+  `action.yml` so no third-party telemetry action is resolved at job setup.
+  `run_telemetry` is retained as a deprecated no-op input (`default: false` in
+  both `action.yml` and `use_workflow()`) emitting a `::warning::` when
+  callers explicitly pass `true`, preserving backward compatibility for v1
+  callers.
+* **SHA-pinned all remaining third-party actions in `action.yml`:** Every
+  `uses:` reference (including `jlumbroso/free-disk-space`, previously floating
+  on `@main`) is now pinned to a full 40-char commit SHA with a version comment.
+  Added `.github/dependabot.yml` (`github-actions`, weekly) and a manual
+  `.github/workflows/lint-workflows.yml` running `actionlint` and `zizmor`.
+* **Least-privilege permissions & concurrency in `use_workflow()`:** Replaced
+  hardcoded `permissions: write-all` with minimal permissions matching effective
+  defaults (`contents: read` when `run_pkgdown = FALSE && run_docker = FALSE`;
+  `contents: write` when `run_pkgdown = TRUE`, required by
+  `JamesIves/github-pages-deploy-action`; `packages: write` when
+  `run_docker = TRUE`). Note that v1 runs in a single job, so true per-job
+  permission isolation is deferred to v2. Generated workflows now also emit a
+  `concurrency:` block cancelling superseded non-default branch runs.
+* **Opt-in `dep_solver = "pak"`:** Added `dep_solver` (`"remotes"` default for
+  v1 backward compatibility, or `"pak"` via SHA-pinned
+  `r-lib/actions/setup-r-dependencies`), plus `pak_dependencies` and
+  `pak_extra_packages` passthrough. Existing `@master` callers remain on
+  `remotes` until v2.
+* **`construct_runners(linux_only = FALSE)`:** Convenience flag to restrict the
+  runner matrix to Linux for private repositories (avoiding 10× macOS billing
+  multipliers on routine PR checks).
+* **Startup summary & v1 maintenance notice:** `action.yml` now writes
+  effective flags (`run_rcmdcheck`, `run_bioccheck`, `run_pkgdown`,
+  `run_docker`, `dep_solver`, `run_telemetry`) to `$GITHUB_STEP_SUMMARY` and
+  emits a non-failing `::notice::` reminding `@master` callers to pin to `@v1`
+  once `v1.0.14` is tagged. Added `docs/audit/2026-usage-audit.md` and
+  `RELEASING.md`.
+
 ## Bug Fixes
 
 * `remotes::install_github("r-lib/remotes")` in the "Query dependencies" step
