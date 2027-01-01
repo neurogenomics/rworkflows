@@ -8,7 +8,9 @@ fill_yaml <- function(## function-level args
                                         "miniforge_version",
                                         "activate_environment",
                                         "environment_file",
-                                        "channels"),
+                                        "channels",
+                                        "pak_dependencies",
+                                        "pak_extra_packages"),
                       enable_act,
                       ## action-level args
                       name,
@@ -43,6 +45,9 @@ fill_yaml <- function(## function-level args
                        timeout,
                        force_install,
                        run_telemetry,
+                       dep_solver = "remotes",
+                       pak_dependencies = "all",
+                       pak_extra_packages = "",
                        free_diskspace,
                        cache_version,
                       miniforge_variant,
@@ -63,6 +68,22 @@ fill_yaml <- function(## function-level args
   if(!is.null(runners)){
     yml$jobs[[1]]$strategy$matrix$config <- runners 
   }
+  #### least-privilege permissions matching effective defaults ####
+  ## Note: v1 runs in a single job. JamesIves/github-pages-deploy-action pushes
+  ## to gh-pages via git push, which requires contents: write.
+  perms <- list(contents = if (isTRUE(run_pkgdown)) "write" else "read")
+  if (isTRUE(run_docker)) {
+    perms$packages <- "write"
+  }
+  yml$jobs[[1]]$permissions <- perms
+  #### concurrency block to cancel superseded non-default branch runs ####
+  yml$concurrency <- list(
+    group = "${{ github.workflow }}-${{ github.ref }}",
+    "cancel-in-progress" = paste0(
+      "${{ github.ref != 'refs/heads/main' && ",
+      "github.ref != 'refs/heads/master' }}"
+    )
+  )
   #### static workflow vs. action ####
   if(template=="rworkflows_static"){
     with2 <- as.list(yml$env)

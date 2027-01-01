@@ -176,9 +176,25 @@ inputs:
     default: false
   run_telemetry:
     description: >
-      Whether to run the workflow telemetry action: 
-      https://github.com/chainguard-actions/catchpoint-workflow-telemetry-action
-    default: true
+      DEPRECATED (no-op in >=1.0.14): third-party telemetry was removed to
+      eliminate upstream 404 outages (#157, #159). Retained only for backward
+      compatibility with existing v1 callers.
+    default: false
+  dep_solver:
+    description: >
+      Dependency solver backend: 'remotes' (default for v1 backward
+      compatibility) or 'pak' (opt-in via r-lib/actions/setup-r-dependencies).
+    default: 'remotes'
+  pak_dependencies:
+    description: >
+      Dependency specification passed to r-lib/actions/setup-r-dependencies
+      when dep_solver is 'pak'.
+    default: 'all'
+  pak_extra_packages:
+    description: >
+      Optional newline-separated extra packages passed to
+      r-lib/actions/setup-r-dependencies when dep_solver is 'pak'.
+    default: ''
   force_install:
     description: >
       Whether to force install packages. If `true`, all packages will be
@@ -196,17 +212,33 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - name: 🔭 Collect Workflow Telemetry 
+    - name: ℹ️ rworkflows startup summary & v1 notice
+      run: |
+        action_ref="${{ github.action_ref }}"
+        if [[ -z "${action_ref}" || "${action_ref}" == "master" ]]; then
+          echo "::notice::neurogenomics/rworkflows@master is in v1 maintenance mode. Pin to @v1 (or a release SHA) after v1.0.14; v2 roadmap: https://github.com/neurogenomics/rworkflows/milestone/2"
+        fi
+        {
+          echo "## rworkflows effective configuration"
+          echo "- \`action_ref\`: \`${action_ref:-unknown}\`"
+          echo "- \`dep_solver\`: \`${{ inputs.dep_solver }}\`"
+          echo "- \`run_rcmdcheck\`: \`${{ inputs.run_rcmdcheck }}\`"
+          echo "- \`run_bioccheck\`: \`${{ inputs.run_bioccheck }}\`"
+          echo "- \`run_pkgdown\`: \`${{ inputs.run_pkgdown }}\`"
+          echo "- \`run_docker\`: \`${{ inputs.run_docker }}\`"
+          echo "- \`run_telemetry\`: \`${{ inputs.run_telemetry }}\` (deprecated no-op)"
+        } | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+      shell: bash {0}
+
+    - name: ⚠️ Deprecated telemetry notice
       if: inputs.run_telemetry == 'true'
-      uses: chainguard-actions/catchpoint-workflow-telemetry-action@1e90e332c3ee328f96d8b4869e0138c4cc5137e8 # v2.0.0
-      continue-on-error: true
-      with:
-        github_token: ${{ inputs.GITHUB_TOKEN }}
-        comment_on_pr: false
+      run: |
+        echo "::warning::run_telemetry is deprecated and is now a no-op in rworkflows >=1.0.14 (see #159)."
+      shell: bash {0}
         
     - name: 💾 Free Disk Space
       if: inputs.free_diskspace == 'true' && runner.os == 'Linux'
-      uses: jlumbroso/free-disk-space@main
+      uses: jlumbroso/free-disk-space@cf1e78c50ca91e757bab3edc229027eebfc07871 # main
       
     - name: 🌎 Set environment variables 
       run: | 
@@ -219,11 +251,11 @@ runs:
     
     ## Checkout before Miniconda so that environment_file can reference repo files
     - name: ⏬ Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
     - name: 🐍 Setup Miniconda
       if: inputs.miniforge_variant != 'false'
-      uses: conda-incubator/setup-miniconda@v4
+      uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4
       with:
         auto-update-conda: false
         python-version: ${{ matrix.python-version }}
@@ -247,7 +279,7 @@ runs:
     ## and reinstalling them causes errors.
     - name: 🛠 Setup R and Bioconductor
       if: runner.os != 'Linux'
-      uses: grimbough/bioc-actions/setup-bioc@v1
+      uses: grimbough/bioc-actions/setup-bioc@455bb7a12b1f0df041fc1078de581d2c508839d9 # v1
       with:
         bioc-version: ${{ matrix.config.bioc }}
         Ncpus: ${{ inputs.ncpus }}
@@ -255,11 +287,31 @@ runs:
     ## pandoc is already included in the Bioconductor docker images
     - name: 🛠 Install Pandoc 
       if: inputs.pandoc_version != 'false' && runner.os != 'Linux'
-      uses: r-lib/actions/setup-pandoc@v2
+      uses: r-lib/actions/setup-pandoc@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
       with: 
         pandoc-version: ${{ inputs.pandoc_version }} 
 
+    - name: 🛠 Install qpdf and rsync (pak solver on Linux)
+      if: inputs.dep_solver == 'pak' && runner.os == 'Linux'
+      run: |
+        if ! command -v qpdf >/dev/null 2>&1 || ! command -v rsync >/dev/null 2>&1; then
+          sudo apt-get update -y && sudo apt-get install -y qpdf rsync
+        fi
+      shell: bash {0}
+
+    - name: 🛠 Setup R dependencies (opt-in pak solver)
+      if: inputs.dep_solver == 'pak'
+      uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
+      env:
+        GITHUB_PAT: ${{ inputs.GITHUB_TOKEN }}
+      with:
+        dependencies: ${{ inputs.pak_dependencies }}
+        extra-packages: ${{ inputs.pak_extra_packages }}
+        cache-version: ${{ inputs.cache_version }}
+        working-directory: '.'
+
     - name: ❔ Query dependencies 
+      if: inputs.dep_solver != 'pak'
       env: 
         GITHUB_TOKEN: ${{ inputs.GITHUB_TOKEN }}
       run: |
@@ -270,8 +322,8 @@ runs:
 
     - name: 🏦 Restore R package cache 
       if: |
-        !contains(github.event.head_commit.message, '[nocache]') && runner.os != 'Linux'
-      uses: actions/cache@v4
+        inputs.dep_solver != 'pak' && !contains(github.event.head_commit.message, '[nocache]') && runner.os != 'Linux'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: ${{ env.R_LIBS_USER }}
         key: ${{ inputs.cache_version }}-${{ runner.os }}-biocversion-${{ matrix.config.bioc }}-r-${{ matrix.config.r }}-${{ hashFiles('.github/depends.Rds') }}
@@ -279,15 +331,15 @@ runs:
 
     - name: 🏦 Cache R packages on Linux 
       if: |
-        !contains(github.event.head_commit.message, '[nocache]') && runner.os == 'Linux'
-      uses: actions/cache@v4
+        inputs.dep_solver != 'pak' && !contains(github.event.head_commit.message, '[nocache]') && runner.os == 'Linux'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: /home/runner/work/_temp/Library
         key: ${{ inputs.cache_version }}-${{ runner.os }}-biocversion-${{ matrix.config.bioc }}-r-${{  matrix.config.r }}-${{ hashFiles('.github/depends.Rds') }}
         restore-keys: ${{ inputs.cache_version }}-${{ runner.os }}-biocversion-${{ matrix.config.bioc }}-r-${{  matrix.config.r }}-
 
     - name: 🛠 Install Linux system dependencies  
-      if: runner.os == 'Linux'
+      if: inputs.dep_solver != 'pak' && runner.os == 'Linux'
       run: |
         sysreqs=$(Rscript -e 'cat("apt-get update -y && apt-get install -y", paste(gsub("apt-get install -y ", "", remotes::system_requirements("ubuntu", "22.04")), collapse = " "))')
         echo $sysreqs
@@ -333,7 +385,7 @@ runs:
       
     - name: 🛠 Install latex 
       if: inputs.has_latex == 'true'
-      uses: r-lib/actions/setup-tinytex@v2
+      uses: r-lib/actions/setup-tinytex@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2
       env: 
         TINYTEX_INSTALLER: ${{ inputs.tinytex_installer }}
         TINYTEX_VERSION: ${{ inputs.tinytex_version }}
@@ -353,6 +405,7 @@ runs:
       shell: Rscript {0} 
 
     - name: 🛠 Install dependencies pass 1 
+      if: inputs.dep_solver != 'pak'
       env:
         timeout: ${{ inputs.timeout }}
         GITHUB_TOKEN: ${{ inputs.GITHUB_TOKEN }}
@@ -371,6 +424,7 @@ runs:
       shell: Rscript {0}
 
     - name: 🛠 Install dependencies pass 2 
+      if: inputs.dep_solver != 'pak'
       env:
         timeout: ${{ inputs.timeout }}
         GITHUB_TOKEN: ${{ inputs.GITHUB_TOKEN }}
@@ -411,7 +465,7 @@ runs:
 
     - name: 🛠 Update quarto to latest release
       if: inputs.run_pkgdown == 'true' && runner.os == 'Linux'
-      uses: quarto-dev/quarto-actions/setup@v2
+      uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2
       with:
         version: release
 
@@ -652,7 +706,7 @@ runs:
         
     - name: 📦🚀 Deploy pkgdown site to GitHub pages 
       if: inputs.run_pkgdown == 'true' && runner.os == 'Linux'
-      uses: JamesIves/github-pages-deploy-action@releases/v4
+      uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # releases/v4
       with:
         clean: false
         branch: gh-pages
@@ -661,7 +715,7 @@ runs:
 
     - name: ⏫ Upload check results 
       if: failure()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: ${{ runner.os }}-biocversion-${{ matrix.config.bioc }}-r-${{  matrix.config.r }}-results
         path: check 
@@ -689,7 +743,7 @@ runs:
     - name: 🐳🔒 Login to Docker Registry
       if: |
         (!contains(github.event.head_commit.message, '[nodocker]')) && inputs.run_docker == 'true' && runner.os == 'Linux'
-      uses: docker/login-action@v3
+      uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
       with:
         registry: ${{ inputs.docker_registry }}
         username: ${{ env.dockerUser }}
@@ -698,12 +752,12 @@ runs:
     - name: 🐳⚙️ Setup Docker Buildx
       if: |
         (!contains(github.event.head_commit.message, '[nodocker]')) && inputs.run_docker == 'true' && runner.os == 'Linux'
-      uses: docker/setup-buildx-action@v3
+      uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       
     - name: 🐳🚀 Build and Push to Docker Registry
       if: |
         (!contains(github.event.head_commit.message, '[nodocker]')) && inputs.run_docker == 'true' && runner.os == 'Linux'
-      uses: docker/build-push-action@v6
+      uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
       with:
         context: "."
         file: ./Dockerfile

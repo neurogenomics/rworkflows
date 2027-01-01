@@ -1,0 +1,29 @@
+name: lint-workflows
+
+# Manual-only by default (local-first CI policy); switch to pull_request if
+# hosted PR checks are desired on neurogenomics/rworkflows.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          sudo mv ./actionlint /usr/local/bin/actionlint
+
+      - name: Run actionlint
+        run: actionlint -verbose action.yml .github/workflows/*.yml
+
+      - name: Run zizmor
+        run: |
+          pipx install zizmor
+          zizmor --persona auditor action.yml .github/workflows/

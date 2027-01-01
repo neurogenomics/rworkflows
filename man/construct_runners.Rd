@@ -13,6 +13,7 @@ construct_runners(
   run_check_cont = FALSE,
   cont = construct_cont(default_tag = bioc[[1]], run_check_cont = run_check_cont),
   rspm = list(NULL, NULL, NULL),
+  linux_only = FALSE,
   verbose = TRUE
 )
 }
@@ -53,6 +54,10 @@ See
 
 \item{rspm}{Which R repository manager to use on each OS
 (\code{NULL} means the default will be used for that OS).}
+
+\item{linux_only}{Logical convenience flag. When \code{TRUE}, restricts the
+runner matrix to the Linux entry only (useful for private repositories to
+avoid 10x macOS billing multipliers on routine PR checks).}
 
 \item{verbose}{Print messages.}
 }

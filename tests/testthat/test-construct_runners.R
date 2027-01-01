@@ -61,5 +61,10 @@ test_that("construct_runners works", {
   testthat::expect_true(
     all(sapply(runners, function(x)x$`python-version`==python_version))
   )
+
+  #### linux_only convenience flag ####
+  runners_linux <- construct_runners(linux_only = TRUE)
+  testthat::expect_length(runners_linux, 1)
+  testthat::expect_equal(runners_linux[[1]]$os, "ubuntu-latest")
   
 })
