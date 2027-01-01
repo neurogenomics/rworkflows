@@ -187,9 +187,10 @@ inputs:
     default: 'remotes'
   pak_dependencies:
     description: >
-      Dependency specification passed to r-lib/actions/setup-r-dependencies
-      when dep_solver is 'pak'.
-    default: 'all'
+      R expression string specifying dependencies passed to
+      r-lib/actions/setup-r-dependencies when dep_solver is 'pak'
+      (e.g. '"all"' or 'TRUE').
+    default: '"all"'
   pak_extra_packages:
     description: >
       Optional newline-separated extra packages passed to
@@ -215,8 +216,10 @@ runs:
     - name: ℹ️ rworkflows startup summary & v1 notice
       run: |
         action_ref="${{ github.action_ref }}"
-        if [[ -z "${action_ref}" || "${action_ref}" == "master" ]]; then
+        if [[ "${action_ref}" == "master" ]]; then
           echo "::notice::neurogenomics/rworkflows@master is in v1 maintenance mode. Pin to @v1 (or a release SHA) after v1.0.14; v2 roadmap: https://github.com/neurogenomics/rworkflows/milestone/2"
+        elif [[ -z "${action_ref}" ]]; then
+          echo "::notice::neurogenomics/rworkflows v1 is in maintenance mode. Pin to @v1 (or a release SHA) after v1.0.14; v2 roadmap: https://github.com/neurogenomics/rworkflows/milestone/2"
         fi
         {
           echo "## rworkflows effective configuration"

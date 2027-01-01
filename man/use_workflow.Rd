@@ -26,7 +26,7 @@ use_workflow(
   force_install = FALSE,
   run_telemetry = FALSE,
   dep_solver = "remotes",
-  pak_dependencies = "all",
+  pak_dependencies = "\"all\"",
   pak_extra_packages = "",
   free_diskspace = FALSE,
   run_bioccheck = FALSE,
@@ -133,8 +133,9 @@ Retained only for backward compatibility.}
 \code{"remotes"} (default for v1 backward compatibility) or \code{"pak"}
 (opt-in via \code{r-lib/actions/setup-r-dependencies}).}
 
-\item{pak_dependencies}{Dependency specification passed to
-\code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}.}
+\item{pak_dependencies}{R expression string specifying dependencies passed
+to \code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}
+(e.g. \code{'"all"'} or \code{'TRUE'}).}
 
 \item{pak_extra_packages}{Optional newline-separated extra packages passed to
 \code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}.}

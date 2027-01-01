@@ -46,7 +46,7 @@ fill_yaml <- function(## function-level args
                        force_install,
                        run_telemetry,
                        dep_solver = "remotes",
-                       pak_dependencies = "all",
+                       pak_dependencies = '"all"',
                        pak_extra_packages = "",
                        free_diskspace,
                        cache_version,

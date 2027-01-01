@@ -119,8 +119,9 @@
 #' @param dep_solver Dependency solver backend for \code{action.yml}:
 #'  \code{"remotes"} (default for v1 backward compatibility) or \code{"pak"}
 #'  (opt-in via \code{r-lib/actions/setup-r-dependencies}).
-#' @param pak_dependencies Dependency specification passed to
-#'  \code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}.
+#' @param pak_dependencies R expression string specifying dependencies passed
+#'  to \code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}
+#'  (e.g. \code{'"all"'} or \code{'TRUE'}).
 #' @param pak_extra_packages Optional newline-separated extra packages passed to
 #'  \code{r-lib/actions/setup-r-dependencies} when \code{dep_solver="pak"}.
 #' @param free_diskspace Whether to free up additional disk space by deleting 
@@ -195,7 +196,7 @@ use_workflow <- function(## action-level args
                           force_install=FALSE,
                           run_telemetry=FALSE,
                           dep_solver="remotes",
-                          pak_dependencies="all",
+                          pak_dependencies='"all"',
                           pak_extra_packages="",
                           free_diskspace=FALSE,
                           ### Checks
